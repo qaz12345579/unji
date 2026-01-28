@@ -1,0 +1,132 @@
+-- [[ qazqazqaz - OMNI SUPREME V16 ]]
+-- [[ FLY + REACH + NOCLIP + CUSTOM UI ]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+-- [[ GLOBAL STATES ]]
+_G.FlyEnabled = false
+_G.ReachEnabled = false
+_G.NoclipEnabled = false
+_G.FlySpeed = 50
+_G.ReachSize = 15
+
+-- [[ PREMIUM CUSTOM UI ]]
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+local MainFrame = Instance.new("Frame", ScreenGui)
+local Title = Instance.new("TextLabel", MainFrame)
+local ToggleBtn = Instance.new("TextButton", ScreenGui)
+
+MainFrame.Size = UDim2.new(0, 220, 0, 330)
+MainFrame.Position = UDim2.new(0.5, -110, 0.5, -165)
+MainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+MainFrame.BorderSizePixel = 0
+MainFrame.Visible = false
+MainFrame.Active = true
+MainFrame.Draggable = true -- Smooth Dragging
+
+local Corner = Instance.new("UICorner", MainFrame)
+Corner.CornerRadius = UDim.new(0, 12)
+
+Title.Size = UDim2.new(1, 0, 0, 45)
+Title.Text = "qaz SUPREME V16"
+Title.TextColor3 = Color3.fromRGB(255, 0, 0)
+Title.BackgroundColor3 = Color3.fromRGB(20, 0, 0)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+Instance.new("UICorner", Title).CornerRadius = UDim.new(0, 12)
+
+-- [[ FUNCTION: BUTTON CREATOR ]]
+local function AddBtn(text, pos, color, callback)
+    local btn = Instance.new("TextButton", MainFrame)
+    btn.Size = UDim2.new(0.85, 0, 0, 38)
+    btn.Position = pos
+    btn.Text = text
+    btn.BackgroundColor3 = color
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.GothamSemibold
+    btn.TextSize = 14
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+    btn.MouseButton1Click:Connect(callback)
+    return btn
+end
+
+-- [[ CORE FEATURES ]]
+
+-- 1. Fly
+AddBtn("TOGGLE FLY", UDim2.new(0.075, 0, 0.2, 0), Color3.fromRGB(30, 30, 30), function()
+    _G.FlyEnabled = not _G.FlyEnabled
+end)
+
+-- 2. Reach
+AddBtn("TOGGLE REACH", UDim2.new(0.075, 0, 0.35, 0), Color3.fromRGB(30, 30, 30), function()
+    _G.ReachEnabled = not _G.ReachEnabled
+end)
+
+-- 3. Noclip (NEW)
+AddBtn("TOGGLE NOCLIP", UDim2.new(0.075, 0, 0.5, 0), Color3.fromRGB(30, 30, 30), function()
+    _G.NoclipEnabled = not _G.NoclipEnabled
+end)
+
+-- 4. Speed Sync
+AddBtn("SPEED BOOST (+)", UDim2.new(0.075, 0, 0.65, 0), Color3.fromRGB(50, 0, 0), function()
+    _G.FlySpeed = _G.FlySpeed + 25
+end)
+
+-- 5. Close
+AddBtn("HIDE MENU", UDim2.new(0.075, 0, 0.85, 0), Color3.fromRGB(20, 20, 20), function()
+    MainFrame.Visible = false
+end)
+
+-- [[ LOGIC KERNELS ]]
+
+-- Noclip Logic
+RunService.Stepped:Connect(function()
+    if _G.NoclipEnabled and LocalPlayer.Character then
+        for _, part in pairs(LocalPlayer.Character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+    end
+end)
+
+-- Fly Logic
+RunService.RenderStepped:Connect(function()
+    if _G.FlyEnabled and LocalPlayer.Character then
+        local hrp = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            hrp.Velocity = workspace.CurrentCamera.CFrame.LookVector * _G.FlySpeed
+        end
+    end
+end)
+
+-- Reach Logic
+task.spawn(function()
+    while task.wait(0.5) do
+        if _G.ReachEnabled and LocalPlayer.Character then
+            local tool = LocalPlayer.Character:FindFirstChildOfClass("Tool")
+            if tool and tool:FindFirstChild("Handle") then
+                tool.Handle.Size = Vector3.new(_G.ReachSize, _G.ReachSize, _G.ReachSize)
+                tool.Handle.Transparency = 0.7
+                tool.Handle.CanCollide = false
+            end
+        end
+    end
+end)
+
+-- [[ FLOATING TOGGLE BUTTON ]]
+ToggleBtn.Size = UDim2.new(0, 55, 0, 55)
+ToggleBtn.Position = UDim2.new(0, 10, 0.5, 0)
+ToggleBtn.Text = "qaz"
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.Font = Enum.Font.GothamBold
+ToggleBtn.Draggable = true
+Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(1, 0)
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+end)
+
